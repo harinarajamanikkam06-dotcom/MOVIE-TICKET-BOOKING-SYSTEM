@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Movie | CineBook</title><link rel="stylesheet" href="css/style.css"></head><body>
+<div id="nav"></div><main><div id="m">Loading...</div><h2>Showtimes</h2><div id="s" class="shows"></div></main>
+<script src="js/app.js"></script><script>
+nav();(async()=>{try{
+ const m=await api('/api/movies/'+qs('id'));
+ $('m').innerHTML=`<div class="bk">${posterHtml(m)}<div><h1>${m.title}</h1><p class="mute">${m.genre} | ${m.language} | ${m.release_year} | ${m.status}</p><p>${m.description||''}</p></div></div>`;
+ const s=await api('/api/shows?movie_id='+m.id);
+ $('s').innerHTML=s.length?s.map(x=>`<a class="btn ghost" href="seats.html?show=${x.id}">${x.theatre}, ${x.city}<br><small>${fmt(x.show_time)} | from ₹${x.price_standard}</small></a>`).join(''):'<p class="mute">No upcoming shows yet.</p>';
+}catch(e){$('m').innerHTML='<p class="err">'+e.message+'</p>'}})();</script></body></html>

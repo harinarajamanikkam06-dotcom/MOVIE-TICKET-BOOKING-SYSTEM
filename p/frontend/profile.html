@@ -1,0 +1,7 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Profile | CineBook</title><link rel="stylesheet" href="css/style.css"></head><body>
+<div id="nav"></div><main><h1>My profile</h1><div class="box" id="p">Loading...</div></main>
+<script src="js/app.js"></script><script>
+(async()=>{const u=await nav();if(!u)return location='/login.html?next=/profile.html';
+ let n=0;try{n=(await api('/api/bookings/my-bookings')).length}catch(e){}
+ $('p').innerHTML=`<div class="line"><span class="mute">Name</span><span>${u.name}</span></div><div class="line"><span class="mute">Email</span><span>${u.email}</span></div><div class="line"><span class="mute">Mobile</span><span>${u.mobile}</span></div><div class="line"><span class="mute">Bookings</span><span>${n}</span></div><div class="row"><a class="btn" href="/bookings.html">View my bookings</a><a class="btn ghost" href="#" id="lo2">Logout</a></div>`;
+ $('lo2').onclick=async e=>{e.preventDefault();await api('/api/auth/logout',{method:'POST'});location='/'}})();</script></body></html>

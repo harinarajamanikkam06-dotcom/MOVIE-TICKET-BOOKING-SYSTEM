@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Movies | CineBook</title><link rel="stylesheet" href="css/style.css"></head><body>
+<div id="nav"></div><main><h1>Movies</h1><p class="mute">Search and filter the full catalogue. Movies with shows can be booked.</p>
+<div class="bar" id="movies"><input id="q" placeholder="Search movies"><select id="genre"><option value="">All genres</option><option>Action</option><option>Comedy</option><option>Drama</option><option>Thriller</option><option>Romance</option><option>Horror</option><option>Sci-Fi</option><option>Fantasy</option><option>Crime</option><option>Adventure</option><option>Historical</option></select>
+<select id="language"><option value="">All languages</option><option>Tamil</option><option>Telugu</option><option>Malayalam</option><option>Hindi</option><option>Kannada</option><option>English</option></select><select id="status"><option value="">Now Showing &amp; Upcoming</option><option>Now Showing</option><option>Catalogue</option></select></div>
+<div class="grid" id="list">Loading...</div></main>
+<script src="js/app.js"></script><script>
+nav();async function load(){
+ const p=new URLSearchParams({q:$('q').value,genre:$('genre').value,status:$('status').value,language:$('language').value});
+ try{const m=await api('/api/movies?'+p);$('list').innerHTML=m.length?m.map(x=>`<div class="card">${posterHtml(x)}<div class="in"><b>${x.title}</b><div class="mute">${x.genre} | ${x.language} | ${x.release_year}</div>
+ <div class="row"><a class="btn ghost" href="movie.html?id=${x.id}">Details</a>${x.bookable?`<a class="btn" href="movie.html?id=${x.id}">Book</a>`:`<span class="mute">No shows yet</span>`}</div></div></div>`).join(''):'<p class="mute">No movies match. Try clearing a filter.</p>'}
+ catch(e){$('list').innerHTML='<p class="err">'+e.message+'</p>'}}
+$('genre').value=qs('genre')||'';$('status').value=qs('status')||'';$('q').value=qs('q')||'';['q','genre','status','language'].forEach(i=>$(i).oninput=load);load();</script></body></html>

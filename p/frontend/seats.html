@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Seats | CineBook</title><link rel="stylesheet" href="css/style.css"></head><body>
+<div id="nav"></div><main><h1 id="t">Select seats</h1><p class="mute" id="i"></p>
+<div class="two"><div class="box"><div class="screen"></div><div class="map" id="map">Loading...</div>
+<div class="legend"><span><i style="background:#4a4a55"></i>Standard</span><span><i style="background:#2563eb"></i>Premium</span><span><i style="background:#b8860b"></i>VIP</span><span><i style="background:#22c55e"></i>Selected</span><span><i style="background:#E50914"></i>Booked</span></div></div>
+<div class="box"><h2>Summary</h2><div id="sum" class="mute">Pick up to 10 seats.</div>
+<div id="pay" hidden><hr style="border-color:var(--line)"><label>Payment method (demo)</label><br><select id="meth"><option>UPI</option><option>Credit Card</option><option>Debit Card</option><option>Net Banking</option></select>
+<select id="out"><option value="success">Simulate success</option><option value="failure">Simulate failure</option></select>
+<p class="mute">Demo only. No real payment or card details.</p></div>
+<div class="err" id="e"></div><button class="btn" id="go" disabled>Review and pay</button></div></div></main>
+<script src="js/app.js"></script><script>
+let seats=[],sel=new Set(),user;
+function render(){
+ const rows={};seats.forEach(s=>(rows[s.row_label]=rows[s.row_label]||[]).push(s));
+ $('map').innerHTML=Object.keys(rows).map(r=>`<div class="srow"><b>${r}</b>${rows[r].map(s=>`<button class="seat ${s.category} ${s.booked?'booked':''} ${sel.has(s.id)?'sel':''}" data-id="${s.id}" ${s.booked?'disabled':''} title="${s.category} ₹${s.price}">${s.seat_number}</button>`).join('')}</div>`).join('');
+ document.querySelectorAll('.seat:not(.booked)').forEach(b=>b.onclick=()=>{const id=+b.dataset.id;
+  if(sel.has(id))sel.delete(id);else if(sel.size<10)sel.add(id);else $('e').textContent='Maximum 10 seats per booking';summary();render()});}
+function summary(){
+ const ch=seats.filter(s=>sel.has(s.id));$('go').disabled=!ch.length;$('pay').hidden=!ch.length;
+ if(!ch.length){$('sum').textContent='Pick up to 10 seats.';return}
+ const sub=ch.reduce((a,s)=>a+s.price,0),fee=Math.round(sub*10)/100,tax=Math.round((sub+fee)*5)/100;
+ $('sum').innerHTML=`<div class="line"><span>Seats (${ch.length})</span><span>${ch.map(s=>s.row_label+s.seat_number).join(', ')}</span></div><div class="line"><span>Tickets</span><span>₹${sub}</span></div><div class="line"><span>Convenience fee</span><span>₹${fee}</span></div><div class="line"><span>Tax</span><span>₹${tax.toFixed(2)}</span></div><div class="line tot"><span>Total</span><span>₹${(sub+fee+tax).toFixed(2)}</span></div>`}
+$('go').onclick=async()=>{$('e').textContent='';$('go').disabled=true;
+ try{if(!user)return location='/login.html?next='+encodeURIComponent(location.pathname+location.search);
+  const b=await api('/api/bookings',{method:'POST',body:{show_id:+qs('show'),seat_ids:[...sel]}});
+  const p=await api('/api/payments/demo',{method:'POST',body:{booking_id:b.id,method:$('meth').value,outcome:$('out').value}});
+  if(p.success)location='bookings.html?new='+b.id;else{$('e').textContent='Payment failed. Your seats were released. Try again.';sel.clear();await load()}
+ }catch(e){$('e').textContent=e.message;await load()}$('go').disabled=!sel.size};
+async function load(){seats=await api(`/api/shows/${qs('show')}/seats`);sel=new Set([...sel].filter(id=>seats.find(s=>s.id===id&&!s.booked)));render();summary()}
+(async()=>{user=await nav();try{const s=await api('/api/shows/'+qs('show'));$('t').textContent=s.title;$('i').textContent=`${s.theatre}, Screen ${s.screen_number} | ${fmt(s.show_time)}`;await load()}catch(e){$('map').innerHTML='<p class="err">'+e.message+'</p>'}})();</script></body></html>

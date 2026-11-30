@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Login | CineBook</title><link rel="stylesheet" href="css/style.css"></head><body>
+<div id="nav"></div><main>
+<form class="box" id="lf"><h2>Login</h2><input name="email" type="email" placeholder="Email" required><input name="password" type="password" placeholder="Password" required><div class="err"></div><button class="btn">Login</button></form>
+<form class="box" id="rf"><h2>Create account</h2><input name="name" placeholder="Full name" required><input name="email" type="email" placeholder="Email" required><input name="mobile" placeholder="10-digit mobile" required><input name="password" type="password" placeholder="Password (6+ characters)" required><input name="confirm" type="password" placeholder="Confirm password" required><div class="err"></div><button class="btn">Register</button></form></main>
+<script src="js/app.js"></script><script>
+nav();for(const [id,url] of [['lf','/api/auth/login'],['rf','/api/auth/register']])$(id).onsubmit=async e=>{e.preventDefault();
+ const d=Object.fromEntries(new FormData(e.target)),er=e.target.querySelector('.err');er.textContent='';
+ if(d.confirm!==undefined&&d.confirm!==d.password)return er.textContent='Passwords do not match';
+ try{await api(url,{method:'POST',body:d});location=qs('next')||'/'}catch(x){er.textContent=x.message}};</script></body></html>

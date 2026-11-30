@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Bookings | CineBook</title><link rel="stylesheet" href="css/style.css"></head><body>
+<div id="nav"></div><main><h1>My bookings</h1><p class="ok" id="ok"></p><div id="l">Loading...</div><p class="err" id="e"></p></main>
+<script src="js/app.js"></script><script>
+async function load(){try{const u=await nav();if(!u)return location='/login.html?next=/bookings.html';
+ const b=await api('/api/bookings/my-bookings');
+ $('l').innerHTML=b.length?b.map(x=>`<div class="box bk">${posterHtml(x)}<div style="flex:1"><h2 style="margin:0">${x.title}</h2><div class="mute">Booking #${x.id} | ${x.theatre}, Screen ${x.screen_number}<br>${fmt(x.show_time)} | Seats: ${x.seats||'-'}</div>
+ <p>₹${x.total} | Payment: ${x.payment_status||'-'} | <b>${x.status}</b></p>${x.status==='CONFIRMED'?`<button class="btn ghost" onclick="cancel(${x.id})">Cancel booking</button> <button class="btn ghost" onclick="print()">Print ticket</button>`:''}</div></div>`).join(''):'<p class="mute">No bookings yet. <a href="/" style="color:var(--red)">Find a movie</a></p>';
+}catch(e){$('e').textContent=e.message}}
+async function cancel(id){if(!confirm('Cancel this booking?'))return;try{await api(`/api/bookings/${id}/cancel`,{method:'POST'});load()}catch(e){$('e').textContent=e.message}}
+if(qs('new'))$('ok').textContent='Payment successful. Booking #'+qs('new')+' is confirmed.';load();</script></body></html>

@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Theatres | CineBook</title><link rel="stylesheet" href="css/style.css"></head><body>
+<div id="nav"></div><main><h1>Theatres</h1><div class="bar"><select id="city"><option value="">All cities</option></select></div><div id="l">Loading...</div></main>
+<script src="js/app.js"></script><script>
+nav();let T=[],S=[];
+function show(){const c=$('city').value;
+ $('l').innerHTML=T.filter(t=>!c||t.city==c).map(t=>{const s=S.filter(x=>x.theatre==t.name);
+  return `<div class="box"><h2>${t.name}</h2><p class="mute">${t.address||''}, ${t.city}</p>${s.length?'<div class="shows">'+s.map(x=>`<a class="btn ghost" href="seats.html?show=${x.id}">${x.title}<br><small>${fmt(x.show_time)} | Screen ${x.screen_number} | from ₹${x.price_standard}</small></a>`).join('')+'</div>':'<p class="mute">No upcoming shows.</p>'}</div>`}).join('')||'<p class="mute">No theatres in this city.</p>'}
+(async()=>{try{[T,S]=await Promise.all([api('/api/theatres'),api('/api/shows')]);
+ [...new Set(T.map(t=>t.city))].forEach(c=>$('city').insertAdjacentHTML('beforeend',`<option>${c}</option>`));$('city').onchange=show;show()}
+ catch(e){$('l').innerHTML='<p class="err">'+e.message+'</p>'}})();</script></body></html>

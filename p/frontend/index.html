@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CineBook</title><link rel="stylesheet" href="css/style.css"></head><body>
+<div id="nav"></div><main>
+<div class="hero" id="hero"><h1>Loading...</h1></div>
+<form class="bar" id="sf"><input id="sq" placeholder="Search movies by name"><button class="btn">Search</button></form>
+<div class="sec"><h2>Now Showing</h2><a href="/movies.html?status=Now Showing">View all</a></div><div class="grid" id="now"></div>
+<div class="sec"><h2>Browse by genre</h2></div><div class="chips" id="cats"></div>
+<div class="sec"><h2>Coming up in the catalogue</h2><a href="/movies.html">View all movies</a></div><div class="grid" id="soon"></div>
+<div class="sec"><h2>Featured theatres</h2><a href="/theatres.html">All theatres</a></div><div class="grid" id="th"></div>
+<div class="sec"><h2>Special offers</h2></div><p class="mute">Sample offers for this demo project.</p>
+<div class="grid"><div class="box"><h2>Weekend Special</h2><p>Flat 10% off on Saturday and Sunday shows.</p></div><div class="box"><h2>UPI Cashback</h2><p>Pay with UPI and get cashback on your first booking.</p></div><div class="box"><h2>Student Offer</h2><p>Show your college ID for discounted tickets.</p></div></div>
+</main><script src="js/app.js"></script><script>
+nav();$('sf').onsubmit=e=>{e.preventDefault();location='/movies.html?q='+encodeURIComponent($('sq').value)};
+$('cats').innerHTML=['Action','Comedy','Drama','Thriller','Romance','Horror','Sci-Fi'].map(g=>`<a class="chip" href="/movies.html?genre=${g}">${g}</a>`).join('');
+(async()=>{try{
+ const all=await api('/api/movies'),now=all.filter(m=>m.bookable),soon=all.filter(m=>!m.bookable);
+ // EDIT HERE: movies shown in the banner (by title) and seconds per slide
+ const HERO={titles:['Coolie','Pushpa 2: The Rule','Kalki 2898 AD','Dhurandhar','Kantara','Dune: Part Two'],seconds:5};
+ const feat=HERO.titles.map(n=>now.find(m=>m.title===n)).filter(Boolean);let i=0,t;
+ window.go=k=>{i=(k+feat.length)%feat.length;const f=feat[i];$('hero').style.setProperty('--hero',`url('${f.poster||''}')`);
+  $('hero').innerHTML=`<div class="hc"><p><span class="badge">${f.language}</span> <span class="badge">${f.release_year}</span></p><h1>${f.title}</h1><p>${f.genre.split(", ").map(g=>`<span class="chip">${g}</span>`).join(" ")}</p><p>${f.description||''}</p><div class="row"><a class="btn" href="movie.html?id=${f.id}">Book Tickets</a><a class="btn ghost" href="movie.html?id=${f.id}">Details</a></div>
+  <div class="dots"><button class="arr" onclick="go(i-1)" aria-label="Previous">&lsaquo;</button>${feat.map((_,k)=>`<button class="dot ${k==i?'on':''}" onclick="go(${k})" aria-label="Slide ${k+1}"></button>`).join('')}<button class="arr" onclick="go(i+1)" aria-label="Next">&rsaquo;</button></div></div><div class="hp">${posterHtml(f)}</div><div class="prog"><i style="animation-duration:${HERO.seconds}s"></i></div>`;
+  clearInterval(t);if(feat.length>1&&!matchMedia('(prefers-reduced-motion:reduce)').matches)t=setInterval(()=>go(i+1),HERO.seconds*1000)};
+ if(feat.length)go(0);
+ else $('hero').innerHTML='<h1>Welcome to CineBook</h1><p class="mute">No shows are scheduled yet.</p>';
+ $('now').innerHTML=now.slice(0,8).map(cardHtml).join('')||'<p class="mute">No movies are showing right now.</p>';
+ $('soon').innerHTML=soon.slice(0,8).map(cardHtml).join('');
+ $('th').innerHTML=(await api('/api/theatres')).map(t=>`<a class="box" href="/theatres.html"><h2>${t.name}</h2><p class="mute">${t.address||t.city}</p></a>`).join('');
+}catch(e){$('hero').innerHTML='<h1>CineBook</h1><p class="err">'+e.message+'</p>'}})();</script></body></html>
